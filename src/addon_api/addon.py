@@ -1,0 +1,90 @@
+from .block import Block
+from .item import Item
+from .attachable import Attachable
+from .recipe import Recipe
+from .loot_table import LootTable
+
+import os
+
+class Addon:
+    def __init__(self, addonName: str, addonFolder: str, addonNamespace: str):
+        self.addonName = addonName
+        self.namespace = addonNamespace
+        self.path = addonFolder
+        self.rp_path = addonFolder + "/RP/" + addonName + " RP"
+        self.bp_path = addonFolder + "/BP/" + addonName + " BP"
+        self.blocks = []
+        self.items = []
+        self.attachables = []
+        self.recipes = []
+        self.loot_tables = []
+
+    def registerBlock(self, block: Block):
+        if type(block) == Block:
+            self.blocks.append(block)
+        else:
+            print("Erro: O tipo do objeto esperado é 'Block'")
+
+    def registerItem(self, item: Item):
+        if type(item) == Item:
+            self.items.append(item)
+        else:
+            print("Erro: O tipo do objeto esperado é 'Item'")
+
+    def registerAttachable(self, attachable: Attachable):
+        if type(attachable) == Attachable:
+            self.attachables.append(attachable)
+        else:
+            print("Erro: O tipo do objeto esperado é 'Attachable'")
+    
+    def registerRecipe(self, recipe: Recipe):
+        if isinstance(recipe, Recipe):
+            self.recipes.append(recipe)
+        else:
+            print("Erro: O tipo do objeto esperado é 'Recipe'")
+    
+    def registerLootTable(self, loot_table: LootTable):
+        if type(loot_table) == LootTable:
+            self.loot_tables.append(loot_table)
+        else:
+            print("Erro: O tipo do objeto esperado é 'LootTable'")
+
+    def build(self):
+        print(f"Iniciando Compilação do addon {self.addonName}...")
+        
+        if len(self.blocks) >= 1:
+            print("Compilando Blocos:")
+            for block in self.blocks:
+                block.build(self)
+        else:
+            print("Nenhum bloco para ser compilado. Pulando..")
+
+        if len(self.items) >= 1:
+            print("Compilando Itens:")
+            for item in self.items:
+                item.build(self)
+        else:
+            print("Nenhum item para ser compilado. Pulando..")
+
+        if len(self.attachables) >= 1:
+            print("Compilando Attachables:")
+            for attachable in self.attachables:
+                attachable.build(self)
+        else:
+            print("Nenhum attachable para ser compilado. Pulando..")
+        
+        if len(self.recipes) >= 1:
+            print("Compilando Receitas:")
+            for recipe in self.recipes:
+                recipe.build(self)
+        else:
+            print("Nenhuma receita para ser compilada. Pulando..")
+
+        if len(self.loot_tables) >= 1:
+            print("Compilando Tabelas de Saque:")
+            for loot_table in self.loot_tables:
+                loot_table.build(self)
+        else:
+            print("Nenhuma tabela de saque para ser compilada. Pulando..")
+
+        print(f"Addon {self.addonName} Compilado com sucesso!")
