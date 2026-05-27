@@ -8,6 +8,7 @@ class ArmorKit:
         self.itemsTexFolder = itemsTexFolder
         self.armorTexFolder = armorTexFolder
         self.formatVersion = formatVersion
+        self.materialItem = f"{self.addon.namespace}:{self.identifier}"
 
         #AMOR PIECES
         self.helmet = api.Item(f"{identifier}_helmet", f"{name} Helmet", self.formatVersion)
@@ -27,10 +28,10 @@ class ArmorKit:
         self.boots_texture = api.ItemTexture(f"{addon.namespace}:{identifier}_boots")
 
         #SETTING TEXTURES
-        self.helmet_texture.add_texture_with_dest(f"{self.armorTexFolder}/{identifier}_helmet.png", f"textures/items/armors/{identifier}/")
-        self.chestplate_texture.add_texture_with_dest(f"{self.armorTexFolder}/{identifier}_chestplate.png", f"textures/items/armors/{identifier}/")
-        self.leggings_texture.add_texture_with_dest(f"{self.armorTexFolder}/{identifier}_leggings.png", f"textures/items/armors/{identifier}/")
-        self.boots_texture.add_texture_with_dest(f"{self.armorTexFolder}/{identifier}_boots.png", f"textures/items/armors/{identifier}/")
+        self.helmet_texture.add_texture_with_dest(f"{self.itemsTexFolder}/{identifier}_helmet.png", f"textures/items/armors/{identifier}/")
+        self.chestplate_texture.add_texture_with_dest(f"{self.itemsTexFolder}/{identifier}_chestplate.png", f"textures/items/armors/{identifier}/")
+        self.leggings_texture.add_texture_with_dest(f"{self.itemsTexFolder}/{identifier}_leggings.png", f"textures/items/armors/{identifier}/")
+        self.boots_texture.add_texture_with_dest(f"{self.itemsTexFolder}/{identifier}_boots.png", f"textures/items/armors/{identifier}/")
 
         self.helmet.add_texture(self.helmet_texture)
         self.chestplate.add_texture(self.chestplate_texture)
@@ -79,7 +80,7 @@ class ArmorKit:
         #Helmet
         helmet_recipe.add_tag(api.RecipeTag.CraftingTable)
         helmet_recipe.set_subfolder(f"crafting_table/armors/{self.identifier}")
-        helmet_recipe.add_key("#", f"{self.addon.namespace}:{self.identifier}")
+        helmet_recipe.add_key("#", self.materialItem)
         helmet_recipe.add_result(f"{self.addon.namespace}:{self.identifier}_helmet")
         helmet_recipe.add_unlock(f"{self.addon.namespace}:{self.identifier}")
 
@@ -93,7 +94,7 @@ class ArmorKit:
         #Chestplate
         chest_recipe.add_tag(api.RecipeTag.CraftingTable)
         chest_recipe.set_subfolder(f"crafting_table/armors/{self.identifier}")
-        chest_recipe.add_key("#", f"{self.addon.namespace}:{self.identifier}")
+        chest_recipe.add_key("#", self.materialItem)
         chest_recipe.add_result(f"{self.addon.namespace}:{self.identifier}_chestplate")
         chest_recipe.add_unlock(f"{self.addon.namespace}:{self.identifier}")
 
@@ -108,7 +109,7 @@ class ArmorKit:
         #Leggings
         legging_recipe.add_tag(api.RecipeTag.CraftingTable)
         legging_recipe.set_subfolder(f"crafting_table/armors/{self.identifier}")
-        legging_recipe.add_key("#", f"{self.addon.namespace}:{self.identifier}")
+        legging_recipe.add_key("#", self.materialItem)
         legging_recipe.add_result(f"{self.addon.namespace}:{self.identifier}_leggings")
         legging_recipe.add_unlock(f"{self.addon.namespace}:{self.identifier}")
 
@@ -123,7 +124,7 @@ class ArmorKit:
         #Boots
         boots_recipe.add_tag(api.RecipeTag.CraftingTable)
         boots_recipe.set_subfolder(f"crafting_table/armors/{self.identifier}")
-        boots_recipe.add_key("#", f"{self.addon.namespace}:{self.identifier}")
+        boots_recipe.add_key("#", self.materialItem)
         boots_recipe.add_result(f"{self.addon.namespace}:{self.identifier}_boots")
         boots_recipe.add_unlock(f"{self.addon.namespace}:{self.identifier}")
 
@@ -145,7 +146,7 @@ class ArmorKit:
 
         for tool in [self.helmet, self.chestplate, self.leggings, self.boots]:
             repairable = api.RepairableComponent()
-            repairable.add_repair_item([f"{self.addon.namespace}:{self.identifier}"], "query.max_durability*0.25")
+            repairable.add_repair_item([self.materialItem], "query.max_durability*0.25")
             repairable.add_repair_item([f"{self.addon.namespace}:{self.identifier}_{tool.identifier.split('_')[-1]}"], "context.other->query.remaining_durability+0.12*context.other->query.max_durability")
             tool.add_component(repairable)
 

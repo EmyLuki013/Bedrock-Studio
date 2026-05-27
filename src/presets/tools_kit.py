@@ -10,6 +10,8 @@ class ToolsKit:
         self.destroySpeed = 1
         self.durability = 0
         self.damage = 0
+        self.stickItem = "minecraft:stick"
+        self.materialItem = f"{self.addon.namespace}:{self.identifier}"
 
         #TOOLS
         self.axe = api.Item(f"{identifier}_axe", f"{name} Axe", self.formatVersion)
@@ -77,8 +79,8 @@ class ToolsKit:
         #Axe
         axe_recipe.add_tag(api.RecipeTag.CraftingTable)
         axe_recipe.set_subfolder(f"crafting_table/tools/{self.identifier}")
-        axe_recipe.add_key("A", f"{self.addon.namespace}:{self.identifier}")
-        axe_recipe.add_key("B", "minecraft:stick")
+        axe_recipe.add_key("A", self.materialItem)
+        axe_recipe.add_key("B", self.stickItem)
         axe_recipe.add_result(f"{self.addon.namespace}:{self.identifier}_axe")
         axe_recipe.add_unlock(f"{self.addon.namespace}:{self.identifier}")
 
@@ -93,8 +95,8 @@ class ToolsKit:
         #Hoe
         hoe_recipe.add_tag(api.RecipeTag.CraftingTable)
         hoe_recipe.set_subfolder(f"crafting_table/tools/{self.identifier}")
-        hoe_recipe.add_key("A", f"{self.addon.namespace}:{self.identifier}")
-        hoe_recipe.add_key("B", "minecraft:stick")
+        hoe_recipe.add_key("A", self.materialItem)
+        hoe_recipe.add_key("B", self.stickItem)
         hoe_recipe.add_result(f"{self.addon.namespace}:{self.identifier}_hoe")
         hoe_recipe.add_unlock(f"{self.addon.namespace}:{self.identifier}")
 
@@ -109,8 +111,8 @@ class ToolsKit:
         #Pickaxe
         pickaxe_recipe.add_tag(api.RecipeTag.CraftingTable)
         pickaxe_recipe.set_subfolder(f"crafting_table/tools/{self.identifier}")
-        pickaxe_recipe.add_key("A", f"{self.addon.namespace}:{self.identifier}")
-        pickaxe_recipe.add_key("B", "minecraft:stick")
+        pickaxe_recipe.add_key("A", self.materialItem)
+        pickaxe_recipe.add_key("B", self.stickItem)
         pickaxe_recipe.add_result(f"{self.addon.namespace}:{self.identifier}_pickaxe")
         pickaxe_recipe.add_unlock(f"{self.addon.namespace}:{self.identifier}")
 
@@ -125,8 +127,8 @@ class ToolsKit:
         #Shovel
         shovel_recipe.add_tag(api.RecipeTag.CraftingTable)
         shovel_recipe.set_subfolder(f"crafting_table/tools/{self.identifier}")
-        shovel_recipe.add_key("A", f"{self.addon.namespace}:{self.identifier}")
-        shovel_recipe.add_key("B", "minecraft:stick")
+        shovel_recipe.add_key("A", self.materialItem)
+        shovel_recipe.add_key("B", self.stickItem)
         shovel_recipe.add_result(f"{self.addon.namespace}:{self.identifier}_shovel")
         shovel_recipe.add_unlock(f"{self.addon.namespace}:{self.identifier}")
 
@@ -167,7 +169,7 @@ class ToolsKit:
 
         for tool in [self.axe, self.hoe, self.pickaxe, self.shovel]:
             repairable = api.RepairableComponent()
-            repairable.add_repair_item([f"{self.addon.namespace}:{self.identifier}"], "query.max_durability*0.25")
+            repairable.add_repair_item([self.materialItem], "query.max_durability*0.25")
             repairable.add_repair_item([f"{self.addon.namespace}:{self.identifier}_{tool.identifier.split('_')[-1]}"], "context.other->query.remaining_durability+0.12*context.other->query.max_durability")
             tool.add_component(repairable)
 
