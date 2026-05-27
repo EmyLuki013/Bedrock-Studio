@@ -538,8 +538,9 @@ class RepairableComponent(Component):
         return obj
 
 class DiggerComponent(Component):
-    def __init__(self):
+    def __init__(self, use_efficiency: bool = None):
         super().__init__("minecraft:digger")
+        self.use_efficiency = use_efficiency
         self.destroy_speeds = []
 
     def add_destroy_speed(self, block: str, speed: float):
@@ -551,6 +552,9 @@ class DiggerComponent(Component):
 
     def get_obj(self):
         obj = {}
+
+        if self.use_efficiency:
+            obj["use_efficiency"] = self.use_efficiency
 
         if self.destroy_speeds:
             obj["destroy_speeds"] = self.destroy_speeds

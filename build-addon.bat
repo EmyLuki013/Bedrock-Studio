@@ -1,3 +1,3 @@
 @echo off
-call python src/twisted_lands.py
+call python src/addon.py
 pause

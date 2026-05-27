@@ -168,7 +168,7 @@ class Description:
         self.is_hidden_in_commands = None
         self.is_experimental = None
 
-    def add_menu_category(self, category: MenuCategory, group=None, is_hidden_in_commands=None):
+    def add_menu_category(self, category: MenuCategory, group: GroupCategory=None, is_hidden_in_commands=None):
         self.category = category
         self.group = group
         self.is_hidden_in_commands = is_hidden_in_commands
