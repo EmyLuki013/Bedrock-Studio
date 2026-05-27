@@ -9,6 +9,7 @@ class ArmorKit:
         self.armorTexFolder = armorTexFolder
         self.formatVersion = formatVersion
         self.materialItem = f"{self.addon.namespace}:{self.identifier}"
+        self.craftingTags = [api.RecipeTag.CraftingTable]
 
         #AMOR PIECES
         self.helmet = api.Item(f"{identifier}_helmet", f"{name} Helmet", self.formatVersion)
@@ -78,11 +79,12 @@ class ArmorKit:
         boots_recipe = api.RecipeShaped(f"{self.identifier}_boots", self.formatVersion)
 
         #Helmet
-        helmet_recipe.add_tag(api.RecipeTag.CraftingTable)
+        for tag in self.craftingTags:
+            helmet_recipe.add_tag(tag)
         helmet_recipe.set_subfolder(f"crafting_table/armors/{self.identifier}")
         helmet_recipe.add_key("#", self.materialItem)
         helmet_recipe.add_result(f"{self.addon.namespace}:{self.identifier}_helmet")
-        helmet_recipe.add_unlock(f"{self.addon.namespace}:{self.identifier}")
+        helmet_recipe.add_unlock(self.materialItem)
 
         helmet_recipe.set_pattern([
             "###",
@@ -92,11 +94,12 @@ class ArmorKit:
         # ======================================================================
 
         #Chestplate
-        chest_recipe.add_tag(api.RecipeTag.CraftingTable)
+        for tag in self.craftingTags:
+            chest_recipe.add_tag(tag)
         chest_recipe.set_subfolder(f"crafting_table/armors/{self.identifier}")
         chest_recipe.add_key("#", self.materialItem)
         chest_recipe.add_result(f"{self.addon.namespace}:{self.identifier}_chestplate")
-        chest_recipe.add_unlock(f"{self.addon.namespace}:{self.identifier}")
+        chest_recipe.add_unlock(self.materialItem)
 
         chest_recipe.set_pattern([
             "# #",
@@ -107,11 +110,12 @@ class ArmorKit:
          # ======================================================================
 
         #Leggings
-        legging_recipe.add_tag(api.RecipeTag.CraftingTable)
+        for tag in self.craftingTags:
+            legging_recipe.add_tag(tag)
         legging_recipe.set_subfolder(f"crafting_table/armors/{self.identifier}")
         legging_recipe.add_key("#", self.materialItem)
         legging_recipe.add_result(f"{self.addon.namespace}:{self.identifier}_leggings")
-        legging_recipe.add_unlock(f"{self.addon.namespace}:{self.identifier}")
+        legging_recipe.add_unlock(self.materialItem)
 
         legging_recipe.set_pattern([
             "###",
@@ -122,11 +126,12 @@ class ArmorKit:
          # ======================================================================
 
         #Boots
-        boots_recipe.add_tag(api.RecipeTag.CraftingTable)
+        for tag in self.craftingTags:
+            boots_recipe.add_tag(tag)
         boots_recipe.set_subfolder(f"crafting_table/armors/{self.identifier}")
         boots_recipe.add_key("#", self.materialItem)
         boots_recipe.add_result(f"{self.addon.namespace}:{self.identifier}_boots")
-        boots_recipe.add_unlock(f"{self.addon.namespace}:{self.identifier}")
+        boots_recipe.add_unlock(self.materialItem)
 
         boots_recipe.set_pattern([
             "# #",

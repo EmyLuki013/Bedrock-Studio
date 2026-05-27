@@ -11,6 +11,7 @@ class SwordPreset:
         self.damage = damage
         self.stickItem = "minecraft:stick"
         self.materialItem = f"{self.addon.namespace}:{self.identifier}"
+        self.craftingTags = [api.RecipeTag.CraftingTable]
 
         self.sword = api.Item(f"{identifier}_sword", f"{name} Sword", self.formatVersion)
         self.sword.set_subfolder("weapons")
@@ -23,12 +24,13 @@ class SwordPreset:
 
     def createRecipe(self):
         sword_recipe = api.RecipeShaped(f"{self.identifier}_sword", self.formatVersion)
-        sword_recipe.add_tag(api.RecipeTag.CraftingTable)
+        for tag in self.craftingTags:
+            sword_recipe.add_tag(tag)
         sword_recipe.set_subfolder("crafting_table/weapons")
         sword_recipe.add_key("A", self.materialItem)
         sword_recipe.add_key("B", self.stickItem)
         sword_recipe.add_result(f"{self.addon.namespace}:{self.identifier}_sword")
-        sword_recipe.add_unlock(f"{self.addon.namespace}:{self.identifier}")
+        sword_recipe.add_unlock(self.materialItem)
 
         sword_recipe.set_pattern([
             "A",

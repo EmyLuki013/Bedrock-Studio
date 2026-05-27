@@ -12,6 +12,7 @@ class ToolsKit:
         self.damage = 0
         self.stickItem = "minecraft:stick"
         self.materialItem = f"{self.addon.namespace}:{self.identifier}"
+        self.craftingTags = [api.RecipeTag.CraftingTable]
 
         #TOOLS
         self.axe = api.Item(f"{identifier}_axe", f"{name} Axe", self.formatVersion)
@@ -71,18 +72,19 @@ class ToolsKit:
         self.shovel.add_custom_component(componentIdentifier, {})
 
     def createRecipes(self):
-        axe_recipe = api.RecipeShaped(f"{self.identifier}_helmet", self.formatVersion)
-        hoe_recipe = api.RecipeShaped(f"{self.identifier}_chestplate", self.formatVersion)
-        pickaxe_recipe = api.RecipeShaped(f"{self.identifier}_leggings", self.formatVersion)
-        shovel_recipe = api.RecipeShaped(f"{self.identifier}_boots", self.formatVersion)
+        axe_recipe = api.RecipeShaped(f"{self.identifier}_axe", self.formatVersion)
+        hoe_recipe = api.RecipeShaped(f"{self.identifier}_hoe", self.formatVersion)
+        pickaxe_recipe = api.RecipeShaped(f"{self.identifier}_pickaxe", self.formatVersion)
+        shovel_recipe = api.RecipeShaped(f"{self.identifier}_shovel", self.formatVersion)
 
         #Axe
-        axe_recipe.add_tag(api.RecipeTag.CraftingTable)
+        for tag in self.craftingTags:
+            axe_recipe.add_tag(tag)
         axe_recipe.set_subfolder(f"crafting_table/tools/{self.identifier}")
         axe_recipe.add_key("A", self.materialItem)
         axe_recipe.add_key("B", self.stickItem)
         axe_recipe.add_result(f"{self.addon.namespace}:{self.identifier}_axe")
-        axe_recipe.add_unlock(f"{self.addon.namespace}:{self.identifier}")
+        axe_recipe.add_unlock(self.materialItem)
 
         axe_recipe.set_pattern([
             "AA",
@@ -93,12 +95,13 @@ class ToolsKit:
         # ======================================================================
 
         #Hoe
-        hoe_recipe.add_tag(api.RecipeTag.CraftingTable)
+        for tag in self.craftingTags:
+            hoe_recipe.add_tag(tag)
         hoe_recipe.set_subfolder(f"crafting_table/tools/{self.identifier}")
         hoe_recipe.add_key("A", self.materialItem)
         hoe_recipe.add_key("B", self.stickItem)
         hoe_recipe.add_result(f"{self.addon.namespace}:{self.identifier}_hoe")
-        hoe_recipe.add_unlock(f"{self.addon.namespace}:{self.identifier}")
+        hoe_recipe.add_unlock(self.materialItem)
 
         hoe_recipe.set_pattern([
             "AA",
@@ -109,12 +112,13 @@ class ToolsKit:
          # ======================================================================
 
         #Pickaxe
-        pickaxe_recipe.add_tag(api.RecipeTag.CraftingTable)
+        for tag in self.craftingTags:
+            pickaxe_recipe.add_tag(tag)
         pickaxe_recipe.set_subfolder(f"crafting_table/tools/{self.identifier}")
         pickaxe_recipe.add_key("A", self.materialItem)
         pickaxe_recipe.add_key("B", self.stickItem)
         pickaxe_recipe.add_result(f"{self.addon.namespace}:{self.identifier}_pickaxe")
-        pickaxe_recipe.add_unlock(f"{self.addon.namespace}:{self.identifier}")
+        pickaxe_recipe.add_unlock(self.materialItem)
 
         pickaxe_recipe.set_pattern([
             "AAA",
@@ -125,12 +129,13 @@ class ToolsKit:
          # ======================================================================
 
         #Shovel
-        shovel_recipe.add_tag(api.RecipeTag.CraftingTable)
+        for tag in self.craftingTags:
+            shovel_recipe.add_tag(tag)
         shovel_recipe.set_subfolder(f"crafting_table/tools/{self.identifier}")
         shovel_recipe.add_key("A", self.materialItem)
         shovel_recipe.add_key("B", self.stickItem)
         shovel_recipe.add_result(f"{self.addon.namespace}:{self.identifier}_shovel")
-        shovel_recipe.add_unlock(f"{self.addon.namespace}:{self.identifier}")
+        shovel_recipe.add_unlock(self.materialItem)
 
         shovel_recipe.set_pattern([
             "A",

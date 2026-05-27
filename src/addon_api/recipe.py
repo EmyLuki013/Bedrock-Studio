@@ -28,8 +28,13 @@ class Recipe:
     def set_subfolder(self, subfolder: str):
         self.path = f"/recipes/{subfolder}/"
     
-    def add_tag(self, tag: RecipeTag):
-        self.tags.append(tag.value)
+    def add_tag(self, tag: any):
+        #FOR DEFAULT VANILLA TAG
+        if type(tag) == RecipeTag:
+            self.tags.append(tag.value)
+        #FOR CUSTOM TAG
+        elif type(tag) == str:
+            self.tags.append(tag)
 
 class RecipeFurnace(Recipe):
     def __init__(self, identifier: str, formatVersion: FormatVersion, input: str, output: str):
