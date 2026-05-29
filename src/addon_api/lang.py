@@ -1,5 +1,7 @@
 from enum import Enum
 import chardet
+import re
+import os
 
 class Language(Enum):
     id_ID = "id_ID",	#Indonesian	Indonesia
@@ -36,6 +38,7 @@ class TranslationType(Enum):
     Entity = "entity."
     Item = "item."
     Block = "tile."
+    Custom = "custom"
 
 class Lang:
     def __init__(self, language: Language, translation: str, type: TranslationType):
@@ -43,6 +46,9 @@ class Lang:
         self.translation = translation
         self.language = language
         self.type = type
+        self.custom_translation_key = ""
+        self.build_to_rp = True
+        self.build_to_bp = False
 
         self.translations[self.language.value] = self.translation
     
@@ -58,6 +64,8 @@ class Lang:
             formated = TranslationType.Entity.value + stuffName + ".name=" + translation
         elif self.type == TranslationType.Item:
             formated = TranslationType.Item.value + stuffName + "=" + translation
+        elif self.type == TranslationType.Custom:
+            formated = self.custom_translation_key + "=" + translation
 
         return formated
 
@@ -67,21 +75,56 @@ class Lang:
         else:
             print(f"Já existe tradução para {language.value}")
 
-    def build(self, addon, stuffName):
-        for lang in self.translations:
-            lang_file = addon.rp_path + "/texts/" + lang[0] + ".lang"
-
+    def _modify_file_translation(self, lang_file, lang, stuffName):
+        os.makedirs(os.path.dirname(lang_file), exist_ok=True)
+        
+        if not os.path.exists(lang_file):
+            print(f"Arquivo {lang_file} não encontrado. Criando novo arquivo...")
+            # Criar arquivo vazio
+            with open(lang_file, 'w', encoding='utf-8') as f:
+                pass  # Cria arquivo vazio
+        
+        try:
             with open(lang_file, 'rb') as f:
                 raw_data = f.read()
-                result = chardet.detect(raw_data)
-                encoding = result['encoding']
-
+                if raw_data:
+                    result = chardet.detect(raw_data)
+                    encoding = result['encoding']
+                else:
+                    encoding = 'utf-8'
+        except FileNotFoundError:
+            encoding = 'utf-8'
+        
+        try:
             with open(lang_file, 'r', encoding=encoding) as f:
                 content = f.read()
+        except FileNotFoundError:
+            content = ""
+        
+        new_translation = self.get_formated_translation(self.translations[lang], stuffName)
+        key = new_translation.split('=')[0]
+        
+        pattern = rf'^{re.escape(key)}=.*$'
+        if re.search(pattern, content, re.MULTILINE):
+            print(f"Chave '{key}' já existe em {lang_file}")
+            return
+        
+        if content and not content.endswith('\n'):
+            content += '\n'
+        content += new_translation
+        
+        with open(lang_file, 'w', encoding=encoding) as f:
+            f.write(content)
+        
+        print(f"Tradução '{key}' adicionada em {os.path.basename(lang_file)}")
 
-                translation = "\n" + self.get_formated_translation(self.translations[lang], stuffName)
-                content += translation
-                #print(content)
-
-            with open(lang_file, 'w', encoding=encoding) as f:
-                f.write(content)
+    def build(self, addon, stuffName):
+        for lang in self.translations:
+            if self.build_to_rp:
+                print(f"Compilando lang para RP ({lang[0]}):")
+                lang_file = addon.rp_path + "/texts/" + lang[0] + ".lang"
+                self._modify_file_translation(lang_file, lang, stuffName)
+            if self.build_to_bp:
+                print(f"Compilando lang para BP ({lang[0]}):")
+                lang_file = addon.bp_path + "/texts/" + lang[0] + ".lang"
+                self._modify_file_translation(lang_file, lang, stuffName)

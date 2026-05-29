@@ -3,6 +3,7 @@ from .item import Item
 from .attachable import Attachable
 from .recipe import Recipe
 from .loot_table import LootTable
+from .manifest import Manifest
 
 import os
 
@@ -18,6 +19,7 @@ class Addon:
         self.attachables = []
         self.recipes = []
         self.loot_tables = []
+        self.manifests = []
 
     def registerBlock(self, block: Block):
         if type(block) == Block:
@@ -48,10 +50,23 @@ class Addon:
             self.loot_tables.append(loot_table)
         else:
             print("Erro: O tipo do objeto esperado é 'LootTable'")
+    
+    def registerManifest(self, manifest: Manifest):
+        if type(manifest) == Manifest:
+            self.manifests.append(manifest)
+        else:
+            print("Erro: O tipo do objeto esperado é 'Manifest'")
 
     def build(self):
         print(f"Iniciando Compilação do addon {self.addonName}...")
         
+        if len(self.manifests) >= 1:
+            print("Compilando Manifests:")
+            for manifest in self.manifests:
+                manifest.build(self)
+        else:
+            print("Nenhum Manifest para ser compilado. Pulando..")
+
         if len(self.blocks) >= 1:
             print("Compilando Blocos:")
             for block in self.blocks:
