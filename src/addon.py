@@ -17,4 +17,19 @@ food = preset.FoodPreset(
 
 food.createPreset()
 
+meat = preset.FoodMeatPreset(
+    twisted,
+    "My Meat",
+    "my_meat",
+    ITEMS_FOLDER,
+    api.FormatVersion.v1_20_80,
+    2,
+    0.3,
+    6,
+    1.0
+)
+
+meat.createCookingRecipe()
+meat.createPresets()
+
 twisted.build()

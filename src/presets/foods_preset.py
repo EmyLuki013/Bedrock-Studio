@@ -36,3 +36,34 @@ class FoodPreset:
         ))
 
         self.addon.registerItem(self.food)
+    
+class FoodMeatPreset:
+    def __init__(self, addon: api.Addon, name: str, identifier: str, textureFolder: str, formatVersion: api.FormatVersion, raw_nutrition: int, raw_saturation: float, cooked_nutrition: int, cooked_saturation: float):
+        self.addon = addon
+        self.identifier = identifier
+        self.formatVersion = formatVersion
+        self.texturePath = textureFolder
+        self.cooked_nutrition = raw_nutrition
+        self.cooked_saturation = cooked_saturation
+        self.raw_nutrition = raw_nutrition
+        self.raw_saturation = raw_saturation
+
+        #FOODS
+        self.raw_meat = FoodPreset(addon, f"raw_{name}", f"raw_{identifier}", textureFolder, formatVersion, raw_nutrition, raw_saturation)
+        self.cooked_meat = FoodPreset(addon, f"cooked_{name}", f"cooked_{identifier}", textureFolder, formatVersion, cooked_nutrition, cooked_saturation)
+
+    def createCookingRecipe(self):
+        input = f"{self.addon.namespace}:raw_{self.identifier}"
+        output = f"{self.addon.namespace}:cooked_{self.identifier}"
+
+        recipe = api.RecipeFurnace(f"cooked_{self.identifier}", self.formatVersion, input, output)
+        recipe.set_subfolder("furnace/cooked")
+        recipe.add_tag(api.RecipeTag.Furnace)
+        recipe.add_tag(api.RecipeTag.Smoker)
+        recipe.add_tag(api.RecipeTag.Campfire)
+
+        self.addon.registerRecipe(recipe)
+
+    def createPresets(self):
+        self.raw_meat.createPreset()
+        self.cooked_meat.createPreset()
