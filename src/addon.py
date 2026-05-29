@@ -3,23 +3,19 @@ import presets.api_presets as preset
 
 twisted = api.Addon("Twisted Dimensions", "../Twisted-Lands-Addon", "twisted")
 
-ADDON_NAME = "Twisted Lands"
-ADDON_DESCRIPTION = "Um addon bem daora"
+geometry = api.Geometry(
+    "my_model",
+    api.FormatVersion.v1_12_0
+)
+root_b = api.Bone("root")
+geometry.add_bone(root_b)
 
-# ==== Resource Pack Manifes ====
-manifest_rp = api.Manifest(ADDON_NAME, ADDON_DESCRIPTION, api.ManifestType.Resources)
-manifest_rp.add_author("TheLuke013")
-twisted.registerManifest(manifest_rp)
-# ===============================
+bone_b = api.Bone("cube", root_b)
+geometry.add_bone(bone_b)
 
-# ==== Behaviour Pack Manifes ====
-manifest_bp = api.Manifest(ADDON_NAME, ADDON_DESCRIPTION, api.ManifestType.Data)
-manifest_bp.add_author("TheLuke013")
-manifest_bp.add_script_module_and_dependency(api.ScriptVersion.v2_7_10)
-twisted.registerManifest(manifest_bp)
-# ===============================
+cube = api.Cube()
+bone_b.add_cube(cube)
 
-manifest_rp.add_dependency(manifest_bp)
-manifest_bp.add_dependency(manifest_rp)
+geometry.build(twisted)
 
 twisted.build()

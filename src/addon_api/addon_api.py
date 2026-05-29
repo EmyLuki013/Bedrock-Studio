@@ -6,3 +6,4 @@ from .attachable import Attachable
 from .recipe import *
 from .loot_table import *
 from .manifest import *
+from .geometry import *

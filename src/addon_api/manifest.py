@@ -130,7 +130,7 @@ class Manifest:
         manifest_path.mkdir(parents=True, exist_ok=True)
         with open(manifest_path / "manifest.json", 'w') as file:
             json.dump(manifest_obj, file, indent=2)
-            print(f"Item salvo em: {manifest_path / 'manifest.json'}")
+            print(f"Manifest salvo em: {manifest_path / 'manifest.json'}")
         
         #Traduções
         if self.type == ManifestType.Data:

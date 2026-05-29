@@ -80,9 +80,8 @@ class Lang:
         
         if not os.path.exists(lang_file):
             print(f"Arquivo {lang_file} não encontrado. Criando novo arquivo...")
-            # Criar arquivo vazio
             with open(lang_file, 'w', encoding='utf-8') as f:
-                pass  # Cria arquivo vazio
+                pass
         
         try:
             with open(lang_file, 'rb') as f:
