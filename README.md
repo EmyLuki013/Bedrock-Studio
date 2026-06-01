@@ -1,6 +1,7 @@
 # Bedrock API Tool
 
 ## ToDos
+- Estruturar para poder criar blocos com rotação, e criar presets
 - Adicionar flipbook_textures em `textures.py`
 - Adicionar receita de Smithing em `recipe.py`
 - Adicionar mais versões de script em `manifest.py`

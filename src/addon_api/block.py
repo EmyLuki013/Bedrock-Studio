@@ -5,6 +5,7 @@ import json
 from .definitions import FormatVersion, MenuCategory, GroupCategory, Component, Description
 from .lang import Lang, Language, TranslationType
 from .texture import TerrainTexture
+from .geometry import BlockGeometry
 
 ### ==== BLOCK COMPONENTS ==== ###
 
@@ -152,7 +153,7 @@ class MapColorComponent(Component):
         return obj
 
 class GeometryComponent(Component):
-    def __init__(self, geometry: str):
+    def __init__(self, geometry: any):
         super().__init__("minecraft:geometry")
         self.geometry = geometry
 
@@ -161,6 +162,8 @@ class GeometryComponent(Component):
 
         if type(self.geometry) is str:
             obj = self.geometry
+        elif type(self.geometry) is BlockGeometry:
+            obj = self.geometry.identifier
 
         return obj
 
@@ -328,6 +331,14 @@ class PlacementFilterComponent(Component):
         if self.conditions:
             obj["conditions"] = self.conditions
 
+        return obj
+
+class TagComponent(Component):
+    def __init__(self, tagName: str):
+        super().__init__(tagName)
+
+    def get_obj(self):
+        obj = {}
         return obj
 
 ### ==== BLOCK HEADER ==== ###

@@ -1,4 +1,5 @@
 from pathlib import Path
+import shutil
 import json
 
 from .definitions import Description, FormatVersion
@@ -80,6 +81,40 @@ class Bone:
             obj["cubes"] = self.cubes
 
         return obj
+
+class BlockGeometry:
+    def __init__(self, identifier: str, geometry_file: str, fromPath: str):
+        self.identifier = identifier
+        self.fromPath = fromPath
+        self.geometry_file = geometry_file
+        self.path = "/models/blocks/"
+
+    def copy_texture(self, addon):
+        fromFile = Path(self.fromPath + self.geometry_file)
+        destPath = Path(addon.rp_path + "/" + self.path)
+        if fromFile.is_file():
+            destPath.mkdir(parents=True, exist_ok=True)
+            shutil.copy(fromFile, destPath)
+            print(f"Geometry de bloco copiada de {fromFile} para {destPath}")
+        else:
+            print(f"Erro: O arquivo de geometria de bloco '{fromFile}' não existe.")
+
+class EntityGeometry:
+    def __init__(self, identifier: str, geometry_file: str, fromPath: str):
+        self.identifier = identifier
+        self.fromPath = fromPath
+        self.geometry_file = geometry_file
+        self.path = "/models/entity/"
+
+    def copy_texture(self, addon):
+        fromFile = Path(self.fromPath + self.geometry_file)
+        destPath = Path(addon.rp_path + "/" + self.path)
+        if fromFile.is_file():
+            destPath.mkdir(parents=True, exist_ok=True)
+            shutil.copy(fromFile, destPath)
+            print(f"Geometry de entidade copiada de {fromFile} para {destPath}")
+        else:
+            print(f"Erro: O arquivo de geometria de entidade '{fromFile}' não existe.")
 
 class Geometry:
     def __init__(self, identifier: str, formatVersion: FormatVersion, texWidth=16, texHeight=16):
