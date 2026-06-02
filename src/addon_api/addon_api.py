@@ -8,3 +8,4 @@ from .loot_table import *
 from .manifest import *
 from .geometry import *
 from .item_catalog import ItemCatalog
+from .feature import *

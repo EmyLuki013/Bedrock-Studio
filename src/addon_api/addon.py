@@ -4,6 +4,7 @@ from .attachable import Attachable
 from .recipe import Recipe
 from .loot_table import LootTable
 from .manifest import Manifest
+from .feature import Feature
 
 import os
 
@@ -20,6 +21,7 @@ class Addon:
         self.recipes = []
         self.loot_tables = []
         self.manifests = []
+        self.features = []
 
     def registerBlock(self, block: Block):
         if type(block) == Block:
@@ -56,6 +58,12 @@ class Addon:
             self.manifests.append(manifest)
         else:
             print("Erro: O tipo do objeto esperado é 'Manifest'")
+
+    def registerFeature(self, feature: Feature):
+        if isinstance(feature, Feature):
+            self.features.append(feature)
+        else:
+            print("Erro: O tipo do objeto esperado é 'Feature'")
 
     def build(self):
         print(f"Iniciando Compilação do addon {self.addonName}...")
@@ -101,5 +109,11 @@ class Addon:
                 loot_table.build(self)
         else:
             print("Nenhuma tabela de saque para ser compilada. Pulando..")
+        if len(self.features) >= 1:
+            print("Compilando Features:")
+            for feature in self.features:
+                feature.build(self)
+        else:
+            print("Nenhuma feature para ser compilada. Pulando..")
 
         print(f"Addon {self.addonName} Compilado com sucesso!")
