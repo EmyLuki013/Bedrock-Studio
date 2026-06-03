@@ -1,5 +1,9 @@
 from enum import Enum
 
+class ScriptLanguage(Enum):
+    JavaScript = "javascript"
+    TypeScript = "typescript"
+
 class FormatVersion(Enum):
     v1_8_0 = "1.8.0"
     v1_9_0 = "1.9.0"

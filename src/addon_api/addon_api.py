@@ -10,3 +10,5 @@ from .geometry import *
 from .item_catalog import ItemCatalog
 from .feature import *
 from .feature_rule import *
+from .function import Function
+from .script import Script

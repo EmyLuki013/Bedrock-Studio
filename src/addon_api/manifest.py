@@ -4,16 +4,13 @@ import json
 import uuid
 
 from .lang import Lang, Language, TranslationType
+from .definitions import ScriptLanguage
 
 class ManifestType(Enum):
     Data = "data"
     Resources = "resources"
     WorldTemplate = "world_template"
     Script = "script"
-
-class ScriptLanguage(Enum):
-    JavaScript = "javascript"
-    TypeScript = "typescript"
 
 class ScriptVersion(Enum):
     Beta = "beta"
