@@ -9,3 +9,4 @@ from .manifest import *
 from .geometry import *
 from .item_catalog import ItemCatalog
 from .feature import *
+from .feature_rule import *

@@ -5,8 +5,7 @@ from .recipe import Recipe
 from .loot_table import LootTable
 from .manifest import Manifest
 from .feature import Feature
-
-import os
+from .feature_rule import FeatureRule
 
 class Addon:
     def __init__(self, addonName: str, addonFolder: str, addonNamespace: str):
@@ -22,6 +21,7 @@ class Addon:
         self.loot_tables = []
         self.manifests = []
         self.features = []
+        self.features_rules = []
 
     def registerBlock(self, block: Block):
         if type(block) == Block:
@@ -64,6 +64,12 @@ class Addon:
             self.features.append(feature)
         else:
             print("Erro: O tipo do objeto esperado é 'Feature'")
+
+    def registerFeatureRule(self, feature_rule: FeatureRule):
+        if isinstance(feature_rule, FeatureRule):
+            self.features_rules.append(feature_rule)
+        else:
+            print("Erro: O tipo do objeto esperado é 'FeatureRule'")
 
     def build(self):
         print(f"Iniciando Compilação do addon {self.addonName}...")
@@ -115,5 +121,9 @@ class Addon:
                 feature.build(self)
         else:
             print("Nenhuma feature para ser compilada. Pulando..")
+        if len(self.features_rules) >= 1:
+            print("Compilando Feature Rules:")
+            for feature_rule in self.features_rules:
+                feature_rule.build(self)
 
         print(f"Addon {self.addonName} Compilado com sucesso!")

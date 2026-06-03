@@ -9,3 +9,4 @@
 - Adicionar componentes novos em `item.py`
 - Adicionar componentes novos em `block.py`
 - Fazer enums para materials, textures, geometry, animations, animation controllers e render controllers padrão(vanilla)
+- Adicionar mais tipos de Features em `feature.py`
