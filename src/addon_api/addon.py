@@ -8,6 +8,7 @@ from .feature import Feature
 from .feature_rule import FeatureRule
 from .function import Function
 from .script import Script
+from .entity import Entity, EntityRP, EntityBP
 
 class Addon:
     def __init__(self, addonName: str, addonFolder: str, addonNamespace: str):
@@ -26,6 +27,7 @@ class Addon:
         self.features_rules = []
         self.functions = []
         self.scripts = []
+        self.entities = []
 
     def registerBlock(self, block: Block):
         if type(block) == Block:
@@ -86,6 +88,12 @@ class Addon:
             self.scripts.append(script)
         else:
             print("Erro: O tipo do objeto esperado é 'Script'")
+
+    def registerEntity(self, entity: Entity):
+        if isinstance(entity, Entity):
+            entity.build(self)
+        else:
+            print("Erro: O tipo do objeto esperado é 'Entity'")
 
     def build(self):
         print(f"Iniciando Compilação do addon {self.addonName}...")
@@ -149,5 +157,9 @@ class Addon:
             print("Compilando Scripts:")
             for script in self.scripts:
                 script.build(self)
+        if len(self.entities) >= 1:
+            print("Compilando Entidades:")
+            for entity in self.entities:
+                entity.build(self)
 
         print(f"Addon {self.addonName} Compilado com sucesso!")

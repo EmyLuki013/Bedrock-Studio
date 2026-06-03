@@ -38,6 +38,7 @@ class TranslationType(Enum):
     Entity = "entity."
     Item = "item."
     Block = "tile."
+    SpawnEgg = "item.spawn_egg.entity."
     Custom = "custom"
 
 class Lang:
@@ -64,6 +65,8 @@ class Lang:
             formated = TranslationType.Entity.value + stuffName + ".name=" + translation
         elif self.type == TranslationType.Item:
             formated = TranslationType.Item.value + stuffName + "=" + translation
+        elif self.type == TranslationType.SpawnEgg:
+            formated = TranslationType.SpawnEgg.value + stuffName + ".name=" + translation
         elif self.type == TranslationType.Custom:
             formated = self.custom_translation_key + "=" + translation
 

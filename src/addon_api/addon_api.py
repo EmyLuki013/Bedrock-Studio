@@ -12,3 +12,4 @@ from .feature import *
 from .feature_rule import *
 from .function import Function
 from .script import Script
+from .entity import *
