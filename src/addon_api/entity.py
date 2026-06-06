@@ -3,6 +3,7 @@ import json
 
 from .definitions import Description, FormatVersion
 from .lang import Lang, Language, TranslationType
+from .texture import ItemTexture, Texture
 
 class EntityRP:
     def __init__(self, identifier: str, formatVersion: FormatVersion):
@@ -181,23 +182,45 @@ class EntityBP:
             print(f"Entity salvo em: {entity_path / f'{self.identifier}.json'}")
 
 class Entity:
-    def __init__(self, identifier: str, display_name: str, formatVersion: FormatVersion):
+    def __init__(self, identifier: str, display_name: str, texturesFolder: str, formatVersion: FormatVersion):
         self.identifier = identifier
         self.display_name = display_name
+        self.texturesFolder = texturesFolder
         self.format_version = formatVersion
         self.rp = EntityRP(identifier, formatVersion)
         self.bp = EntityBP(identifier, formatVersion)
         self.entity_lang = Lang(Language.en_US, self.display_name, TranslationType.Entity)
         self.spawn_egg_lang = Lang(Language.en_US, f"Spawn {self.display_name}", TranslationType.SpawnEgg)
+        self.spawn_egg_item_texture = None
         self.compile_rp = True
         self.compile_bp = True
-    
+
+    def set_spawn_egg_item_texture(self, texturePath: str):
+        self.spawn_egg_item_texture = ItemTexture(f"{self.identifier}_spawn_egg")
+        self.spawn_egg_item_texture.add_texture_with_dest(texturePath, "textures/items/spawn_eggs/")
+
     def build(self, addon):
         if self.compile_rp:
-            self.rp.build(addon)
             self.entity_lang.build(addon, addon.namespace + ":" + self.identifier)
+
+            if self.rp.textures:
+                for texture in self.rp.textures.values():
+                    filename = texture.split("/")[-1] + ".png"
+                    from_path = Path(self.texturesFolder, filename)
+                    to_path = texture.replace(self.identifier, "")
+                    tex = Texture(from_path, to_path, self.identifier, None)
+                    tex.copy_texture(addon)     
 
             if self.rp.spawn_egg_texture or (self.rp.base_color and self.rp.overlay_color):
                 self.spawn_egg_lang.build(addon, addon.namespace + ":" + self.identifier)
+            
+            if self.spawn_egg_item_texture:
+                spawn_egg_name = f"{addon.namespace}:{self.spawn_egg_item_texture.identifier}"
+                self.rp.spawn_egg_texture = spawn_egg_name
+                self.spawn_egg_item_texture.identifier = spawn_egg_name
+                self.spawn_egg_item_texture.build(addon)
+            
+            self.rp.build(addon)
+
         if self.compile_bp:
             self.bp.build(addon)
