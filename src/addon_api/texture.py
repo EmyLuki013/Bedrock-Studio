@@ -8,6 +8,7 @@ class Texture:
         self.toPath = toPath
         self.identifier = identifier
         self.default_folder = default_folder
+        self.copy_to_bp = False
 
     def add_texture_from_path(self, texturePath: str):
         self.fromPath = texturePath
@@ -19,7 +20,11 @@ class Texture:
 
     def copy_texture(self, addon):
         fromFile = Path(self.fromPath)
-        destPath = Path(addon.rp_path + "/" + self.toPath)
+        if self.copy_to_bp:
+            destPath = Path(addon.bp_path + "/" + self.toPath)
+        else:
+            destPath = Path(addon.rp_path + "/" + self.toPath)
+
         if fromFile.is_file():
             destPath.mkdir(parents=True, exist_ok=True)
             shutil.copy(fromFile, destPath)
