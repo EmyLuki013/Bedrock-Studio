@@ -63,7 +63,7 @@ class Condition:
 
         return condition_obj
 
-class Function:
+class Function2:
     def __init__(self, type: FunctionType, data: dict):
         self.type = type
         self.data = data
@@ -88,7 +88,7 @@ class Entry:
         self.functions = []
         self.conditions = []
     
-    def add_function(self, function: Function):
+    def add_function(self, function: Function2):
         self.functions.append(function.get_obj())
     
     def add_condition(self, condition: Condition):
@@ -97,9 +97,11 @@ class Entry:
     def get_obj(self):
         entry_obj = {
             "type": self.type.value,
-            "name": self.name,
-            "weight": self.weight,
+            "name": self.name
         }
+
+        if self.weight:
+            entry_obj["weight"] = self.weight
 
         if len(self.functions) >= 1:
             print("Compilando Functions...")
@@ -115,7 +117,15 @@ class Pool:
     def __init__(self, rolls=1):
         self.rolls = rolls
         self.entries = []
+        self.functions = []
+        self.conditions = []
     
+    def add_function(self, function: Function2):
+        self.functions.append(function.get_obj())
+    
+    def add_condition(self, condition: Condition):
+        self.conditions.append(condition.get_obj())
+
     def add_entry(self, entry: Entry):
         self.entries.append(entry)
     
@@ -129,6 +139,14 @@ class Pool:
             print("Compilando Entries...")
             for entry in self.entries:
                 pool_obj["entries"].append(entry.get_obj())
+        
+        if len(self.functions) >= 1:
+            print("Compilando Functions...")
+            pool_obj["functions"] = self.functions
+        
+        if len(self.conditions) >= 1:
+            print("Compilando Conditions...")
+            pool_obj["conditions"] = self.conditions
 
         return pool_obj
 

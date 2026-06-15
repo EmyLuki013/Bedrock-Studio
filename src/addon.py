@@ -8,16 +8,16 @@ ITEMS_FOLDER = "assets/items"
 ARMORS_FOLDER = "assets/armors"
 ENTITY_FOLDER = "assets/entity"
 
-dead_rainbow_ant = api.Item(
-    identifier="dead_rainbow_ant",
-    display_name="Dead Rainbow Ant",
-    formatVersion=api.FormatVersion.v1_20_80
+chocolate_ore = preset.OrePreset(
+    twisted,
+    "Chocolate Ore",
+    "chocolate_ore",
+    BLOCKS_FOLDER,
+    api.FormatVersion.v1_20_80
 )
-
-texture = api.ItemTexture(f"{twisted.namespace}:dead_rainbow_ant")
-texture.add_texture_with_dest(f"{ITEMS_FOLDER}/dead_rainbow_ant.png", "textures/items/")
-dead_rainbow_ant.add_texture(texture)
-
-twisted.registerItem(dead_rainbow_ant)
+material = "twisted:chocolate"
+chocolate_ore.createLootTable(material)
+chocolate_ore.createRecipe(material)
+chocolate_ore.createPreset()
 
 twisted.build()

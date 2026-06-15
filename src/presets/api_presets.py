@@ -6,3 +6,4 @@ from .items.foods_preset import *
 
 from .blocks.construction_block_preset import ConstructionBlockPreset
 from .blocks.furnace_preset import FurnacePreset
+from .blocks.ore_preset import OrePreset
