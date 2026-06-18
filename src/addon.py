@@ -8,16 +8,17 @@ ITEMS_FOLDER = "assets/items"
 ARMORS_FOLDER = "assets/armors"
 ENTITY_FOLDER = "assets/entity"
 
-chocolate_ore = preset.OrePreset(
+ADDON_DESCRIPTION = ""
+ADDON_NAME = "Twisted Lands"
+
+my_bow = preset.BowPreset(
     twisted,
-    "Chocolate Ore",
-    "chocolate_ore",
-    BLOCKS_FOLDER,
+    "My Bow",
+    "my_bow",
+    ITEMS_FOLDER,
     api.FormatVersion.v1_20_80
 )
-material = "twisted:chocolate"
-chocolate_ore.createLootTable(material)
-chocolate_ore.createRecipe(material)
-chocolate_ore.createPreset()
+
+my_bow.createAttachable()
 
 twisted.build()

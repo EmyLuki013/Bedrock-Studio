@@ -139,3 +139,4 @@ class Manifest:
 
         self.name_lang.build(addon, None)
         self.desc_lang.build(addon, None)
+        self.name_lang.createLanguageFile(addon)

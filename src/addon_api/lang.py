@@ -2,6 +2,8 @@ from enum import Enum
 import chardet
 import re
 import os
+from pathlib import Path
+import json
 
 class Language(Enum):
     id_ID = "id_ID",	#Indonesian	Indonesia
@@ -119,6 +121,20 @@ class Lang:
             f.write(content)
         
         print(f"Tradução '{key}' adicionada em {os.path.basename(lang_file)}")
+
+    def createLanguageFile(self, addon):
+        languages = []
+        for lang in self.translations:
+            languages.append(lang[0])
+
+        if self.build_to_rp:
+            language_file = f"{addon.rp_path}/texts/languages.json"
+            with open(language_file, 'w') as file:
+                json.dump(languages, file, indent=2)
+        if self.build_to_bp:
+            language_file = f"{addon.bp_path}/texts/languages.json"
+            with open(language_file, 'w') as file:
+                json.dump(languages, file, indent=2)
 
     def build(self, addon, stuffName):
         for lang in self.translations:
