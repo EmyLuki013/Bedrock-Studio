@@ -9,6 +9,7 @@ from .feature_rule import FeatureRule
 from .function import Function
 from .script import Script
 from .entity import Entity, EntityRP, EntityBP
+from .animation import Animations
 
 class Addon:
     def __init__(self, addonName: str, addonFolder: str, addonNamespace: str):
@@ -28,6 +29,7 @@ class Addon:
         self.functions = []
         self.scripts = []
         self.entities = []
+        self.animations = []
 
     def registerBlock(self, block: Block):
         if type(block) == Block:
@@ -94,6 +96,12 @@ class Addon:
             entity.build(self)
         else:
             print("Erro: O tipo do objeto esperado é 'Entity'")
+    
+    def registerAnimations(self, animations: Animations):
+        if isinstance(animations, Animations):
+            animations.build(self)
+        else:
+            print("Erro: O tipo do objeto esperado é 'Animations'")
 
     def build(self):
         print(f"Iniciando Compilação do addon {self.addonName}...")
@@ -102,49 +110,30 @@ class Addon:
             print("Compilando Manifests:")
             for manifest in self.manifests:
                 manifest.build(self)
-        else:
-            print("Nenhum Manifest para ser compilado. Pulando..")
-
         if len(self.blocks) >= 1:
             print("Compilando Blocos:")
             for block in self.blocks:
                 block.build(self)
-        else:
-            print("Nenhum bloco para ser compilado. Pulando..")
-
         if len(self.items) >= 1:
             print("Compilando Itens:")
             for item in self.items:
                 item.build(self)
-        else:
-            print("Nenhum item para ser compilado. Pulando..")
-
         if len(self.attachables) >= 1:
             print("Compilando Attachables:")
             for attachable in self.attachables:
-                attachable.build(self)
-        else:
-            print("Nenhum attachable para ser compilado. Pulando..")
-        
+                attachable.build(self)  
         if len(self.recipes) >= 1:
             print("Compilando Receitas:")
             for recipe in self.recipes:
                 recipe.build(self)
-        else:
-            print("Nenhuma receita para ser compilada. Pulando..")
-
         if len(self.loot_tables) >= 1:
             print("Compilando Tabelas de Saque:")
             for loot_table in self.loot_tables:
                 loot_table.build(self)
-        else:
-            print("Nenhuma tabela de saque para ser compilada. Pulando..")
         if len(self.features) >= 1:
             print("Compilando Features:")
             for feature in self.features:
                 feature.build(self)
-        else:
-            print("Nenhuma feature para ser compilada. Pulando..")
         if len(self.features_rules) >= 1:
             print("Compilando Feature Rules:")
             for feature_rule in self.features_rules:
@@ -161,5 +150,9 @@ class Addon:
             print("Compilando Entidades:")
             for entity in self.entities:
                 entity.build(self)
+        if len(self.animations) >= 1:
+            print("Compilando Animations:")
+            for anim in self.animations:
+                anim.build(self)
 
         print(f"Addon {self.addonName} Compilado com sucesso!")

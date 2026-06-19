@@ -57,6 +57,30 @@ class BowPreset:
 
         self.addon.registerAttachable(self.attachable)
 
+        # ===== ANIMATION =====
+        bow_custom_animations = api.Animations("bow_custom", api.FormatVersion.v1_8_0)
+
+        bow_custom_anim = api.Animation("player.bow_custom", True, 0.0)
+        bow_custom_anim.add_bone_animation("rightitem", 0.0, None, [0.5, -2, 0], None)
+        bow_custom_animations.add_animation(bow_custom_anim)
+
+        bow_custom_first_person_anim = api.Animation("player.bow_custom.first_person", True, 0.0)
+        bow_custom_first_person_anim.add_bone_animation(
+            "rightitem", 0.0,
+
+            ["c.is_first_person?30:0",
+            "c.is_first_person?-120:0",
+            "c.is_first_person?-60:0"],
+
+            ["c.is_first_person?-6:0",
+            "c.is_first_person?-5:0",
+            "c.is_first_person?-2:0"],
+            None
+            )
+        bow_custom_animations.add_animation(bow_custom_first_person_anim)
+
+        self.addon.registerAnimations(bow_custom_animations)
+
         # ===== RENDER CONTROLLER =====
         render_controller = """{
 	"format_version": "1.10.0",

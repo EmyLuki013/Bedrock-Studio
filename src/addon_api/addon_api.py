@@ -13,3 +13,4 @@ from .feature_rule import *
 from .function import Function
 from .script import Script
 from .entity import *
+from .animation import *
