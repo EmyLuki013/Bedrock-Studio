@@ -14,3 +14,4 @@ from .function import Function
 from .script import Script
 from .entity import *
 from .animation import *
+from .render_controller import *

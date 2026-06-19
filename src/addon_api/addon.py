@@ -10,6 +10,7 @@ from .function import Function
 from .script import Script
 from .entity import Entity, EntityRP, EntityBP
 from .animation import Animations
+from .render_controller import RenderControllers
 
 class Addon:
     def __init__(self, addonName: str, addonFolder: str, addonNamespace: str):
@@ -30,6 +31,7 @@ class Addon:
         self.scripts = []
         self.entities = []
         self.animations = []
+        self.render_controllers = []
 
     def registerBlock(self, block: Block):
         if type(block) == Block:
@@ -93,15 +95,21 @@ class Addon:
 
     def registerEntity(self, entity: Entity):
         if isinstance(entity, Entity):
-            entity.build(self)
+            self.entities.append(entity)
         else:
             print("Erro: O tipo do objeto esperado é 'Entity'")
     
     def registerAnimations(self, animations: Animations):
         if isinstance(animations, Animations):
-            animations.build(self)
+            self.animations.append(animations)
         else:
             print("Erro: O tipo do objeto esperado é 'Animations'")
+
+    def registerRenderControllers(self, render_controllers: RenderControllers):
+        if isinstance(render_controllers, RenderControllers):
+            self.render_controllers.append(render_controllers)
+        else:
+            print("Erro: O tipo do objeto esperado é 'RenderControllers'")
 
     def build(self):
         print(f"Iniciando Compilação do addon {self.addonName}...")
@@ -154,5 +162,9 @@ class Addon:
             print("Compilando Animations:")
             for anim in self.animations:
                 anim.build(self)
+        if len(self.render_controllers) >= 1:
+            print("Compilando Render Controllrs:")
+            for render in self.render_controllers:
+                render.build(self)
 
         print(f"Addon {self.addonName} Compilado com sucesso!")

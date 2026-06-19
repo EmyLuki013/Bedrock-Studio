@@ -65,61 +65,31 @@ class BowPreset:
         bow_custom_animations.add_animation(bow_custom_anim)
 
         bow_custom_first_person_anim = api.Animation("player.bow_custom.first_person", True, 0.0)
-        bow_custom_first_person_anim.add_bone_animation(
-            "rightitem", 0.0,
-
-            ["c.is_first_person?30:0",
-            "c.is_first_person?-120:0",
-            "c.is_first_person?-60:0"],
-
-            ["c.is_first_person?-6:0",
-            "c.is_first_person?-5:0",
-            "c.is_first_person?-2:0"],
-            None
-            )
+        bow_custom_first_person_anim.add_bone_animation("rightitem", 0.0,["c.is_first_person?30:0","c.is_first_person?-120:0","c.is_first_person?-60:0"],["c.is_first_person?-6:0","c.is_first_person?-5:0","c.is_first_person?-2:0"],None)
         bow_custom_animations.add_animation(bow_custom_first_person_anim)
 
         self.addon.registerAnimations(bow_custom_animations)
 
         # ===== RENDER CONTROLLER =====
-        render_controller = """{
-	"format_version": "1.10.0",
-	"render_controllers": {
-		"controller.render.custom_bow": {
-			"arrays": {
-				"textures": {
-					"array.bow_texture_frames": [
-						"texture.default",
+        bow_render_ctrl = api.RenderControllers(self.render_ctl_name, api.FormatVersion.v1_10_0)
+        
+        render_controller = api.RenderController(
+            self.render_ctl_name,
+            "array.bow_geo_frames[math.abs(query.item_in_use_duration) > 150 && query.main_hand_item_use_duration > 0 ? 3 : math.abs(query.item_in_use_duration / 50)]",
+            "variable.is_enchanted?material.enchanted:material.default",
+            "array.bow_texture_frames[math.abs(query.item_in_use_duration) > 150 && query.main_hand_item_use_duration > 0 ? 3 : math.abs(query.item_in_use_duration / 50)]")
+        render_controller.add_texture("texture.enchanted")
+        render_controller.add_texture_array("bow_texture_frames", ["texture.default",
 						"texture.bow_pulling_0",
 						"texture.bow_pulling_1",
-						"texture.bow_pulling_2"
-					]
-				},
-				"geometries": {
-					"array.bow_geo_frames": [
-						"geometry.default",
+						"texture.bow_pulling_2"])
+        render_controller.add_geometry_array("bow_geo_frames", ["geometry.default",
 						"geometry.bow_pulling_0",
 						"geometry.bow_pulling_1",
-						"geometry.bow_pulling_2"
-					]
-				}
-			},
-			"geometry": "array.bow_geo_frames[math.abs(query.item_in_use_duration) > 150 && query.main_hand_item_use_duration > 0 ? 3 : math.abs(query.item_in_use_duration / 50)]",
-			"materials": [
-				{
-					"*": "variable.is_enchanted?material.enchanted:material.default"
-				}
-			],
-			"textures": [
-				"array.bow_texture_frames[math.abs(query.item_in_use_duration) > 150 && query.main_hand_item_use_duration > 0 ? 3 : math.abs(query.item_in_use_duration / 50)]",
-				"texture.enchanted"
-			]
-		}
-	}
-}"""
-        render_controller_file = f"{self.addon.rp_path}/render_controllers/{self.render_ctl_name}.json"
-        with open(render_controller_file, 'w') as file:
-            file.write(render_controller)
+						"geometry.bow_pulling_2"])
+        bow_render_ctrl.add_render_controller(render_controller)
+
+        self.addon.registerRenderControllers(bow_render_ctrl)
 
     def createRecipe(self):
         recipe = api.RecipeShaped(f"{self.identifier}", self.formatVersion)

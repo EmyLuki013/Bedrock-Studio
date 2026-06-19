@@ -18,6 +18,7 @@ my_bow = preset.BowPreset(
     ITEMS_FOLDER,
     api.FormatVersion.v1_20_80
 )
+my_bow.render_ctl_name = "ala"
 
 my_bow.createAttachable()
 
