@@ -305,6 +305,7 @@ class BlockFace(Enum):
     South = "south"
     West = "west"
     East = "east"
+    Side = "side"
 
 class PlacementCondition:
     def __init__(self, allowed_faces: list = [], block_filter: list = []):
