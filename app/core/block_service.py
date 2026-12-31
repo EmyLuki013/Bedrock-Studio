@@ -136,7 +136,7 @@ def create_block(project: Project, block: BlockData) -> Path:
         temp_icon = temp_dir / f"{local_id}.png"
         shutil.copyfile(block.texture_path, temp_icon)
         texture = bedrock_api.TerrainTexture(full_id)
-        texture.add_texture_with_dest(str(temp_icon), "textures/blocks/")
+        texture.add_texture_with_dest(str(temp_icon).replace("\\", "/"), "textures/blocks/")
         api_block.add_texture(texture)
 
     try:

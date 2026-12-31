@@ -241,7 +241,7 @@ def create_item(project: Project, item: ItemData) -> Path:
         temp_icon = temp_dir / f"{local_id}.png"
         shutil.copyfile(item.texture_path, temp_icon)
         texture = bedrock_api.ItemTexture(full_id)
-        texture.add_texture_with_dest(str(temp_icon), "textures/items/")
+        texture.add_texture_with_dest(str(temp_icon).replace("\\", "/"), "textures/items/")
         api_item.add_texture(texture)
         item.components["minecraft:icon"] = full_id
 

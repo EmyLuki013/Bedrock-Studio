@@ -39,6 +39,7 @@ Os geradores em `api/addon_api` continuam sendo usados apenas para gerar JSON; o
 - `core/item_groups.py` — lista de `itemGroup` lida de `addon_api.definitions.GroupCategory` (87 grupos com rótulos em português).
 - `core/item_service.py` — leitura/edição de itens e geração via `addon_api.Item`.
 - `core/block_service.py` — leitura/edição de blocos e geração via `addon_api.Block` (JSON, lang, `blocks.json` e `terrain_texture.json`).
+- `core/entity_service.py` — criação básica de entidades (BP/RP, lang, textura e modelo opcionais) e edição preservando campos extras.
 - `core/texture_catalog.py` — leitura/escrita de `item_texture.json` e `terrain_texture.json` e listas de identificadores recomendados.
 - `core/workspace_state.py` — persistência (QSettings) de pastas expandidas e abas abertas por projeto.
 - `core/project_manager.py` — registro e persistência em `%APPDATA%\Bedrock Studio\projects.json`, criação, edição, importação e exclusão.
@@ -50,6 +51,7 @@ Os geradores em `api/addon_api` continuam sendo usados apenas para gerar JSON; o
 - `ui/workspace/image_viewer.py` — visualizador de imagens (.png, .jpg etc.) com ajuste e zoom.
 - `ui/workspace/manifest_editor.py` — editor visual em blocos do `manifest.json`.
 - `ui/workspace/item_dialog.py` — diálogo de criação de item ou bloco.
+- `ui/workspace/entity_dialog.py` e `entity_editor.py` — criação/edição básica de entidades.
 - `ui/workspace/item_editor.py` — editor em blocos de itens e blocos com paleta arrastável da API.
 - `ui/workspace/texture_atlas_editor.py` — editor visual de `item_texture.json` e `terrain_texture.json`, com busca por nome.
 - `ui/flow_layout.py` e `ui/styles.py` — layout responsivo e folha de estilos escura (scrollbars, abas e blocos).
@@ -60,7 +62,7 @@ Tela de projetos: criar (`Ctrl+N`), importar (`Ctrl+I`), abrir (`Ctrl+O` / duplo
 
 Janela de trabalho:
 - **Abas no topo** para alternar entre manifests, itens, blocos, texturas e imagens, com `*` em abas alteradas e estado salvo por projeto.
-- **+ Novo**: menu com **Item...** e **Bloco...** (mesmo menu no botão direito da árvore). Itens usam `addon_api.Item`; blocos usam `addon_api.Block` e atualizam `blocks.json`, `texts/en_US.lang` e `terrain_texture.json`.
+- **+ Novo**: menu com **Item...**, **Bloco...** e **Entidade...** (mesmo menu no botão direito da árvore). Itens usam `addon_api.Item`; blocos usam `addon_api.Block` e atualizam `blocks.json`, `texts/en_US.lang` e `terrain_texture.json`; entidades são básicas por enquanto (BP/RP, textura e modelo opcionais, sem paleta de componentes), geradas via `addon_api.Entity`.
 - **Árvore lateral**: abre apenas `BP` e `RP` inicialmente e salva quais pastas estavam expandidas. Clicar em pasta só expande/recolhe (não abre aba). Botão direito permite criar pasta, renomear, excluir e **Novo** (Item/Bloco).
 - **Pastas base** (`BP`, `RP`, `<Nome> BP/RP`, `texts`, `items`, `textures`, `biomes`, etc.) não podem ser renomeadas; para excluí-las é exigida confirmação explícita. Subpastas criadas dentro delas podem ser criadas, renomeadas, excluídas e receber itens/blocos arrastados.
 - **Imagens** (`.png` etc.) abrem em aba própria com *Ajustar*, *100%* e zoom.

@@ -25,6 +25,7 @@ class ProjectTree(QTreeWidget):
     delete_requested = Signal(str)
     new_item_requested = Signal()
     new_block_requested = Signal()
+    new_entity_requested = Signal()
     move_requested = Signal(str, str)
     expanded_changed = Signal()
 
@@ -116,6 +117,7 @@ class ProjectTree(QTreeWidget):
         new_menu = menu.addMenu("+ Novo")
         new_menu.addAction("Item...", self.new_item_requested.emit)
         new_menu.addAction("Bloco...", self.new_block_requested.emit)
+        new_menu.addAction("Entidade...", self.new_entity_requested.emit)
 
     def startDrag(self, supportedActions) -> None:
         item = self.currentItem()

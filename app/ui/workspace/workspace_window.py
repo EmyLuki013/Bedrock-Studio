@@ -25,6 +25,13 @@ from PySide6.QtWidgets import (
 )
 
 from core.block_service import create_block, is_block_path, load_block, save_block
+from core.entity_service import (
+    create_entity,
+    entity_kind,
+    is_entity_path,
+    load_entity,
+    save_entity_file,
+)
 from core.icons import icon_for_project
 from core.item_service import ItemData, create_item, is_item_path, load_item, save_item
 from core.manifest import MANIFEST_FILE, Manifest, update_lang_values
@@ -43,6 +50,8 @@ from core.project_structure import (
     scan_folder,
 )
 from core.workspace_state import WorkspaceState
+from ui.workspace.entity_dialog import NewEntityDialog
+from ui.workspace.entity_editor import EntityEditor
 from ui.workspace.item_dialog import NewBlockDialog, NewItemDialog
 from ui.workspace.item_editor import BlockEditor, ItemEditor
 from ui.workspace.manifest_editor import ManifestEditor
@@ -117,6 +126,7 @@ class WorkspaceWindow(QMainWindow):
         new_menu = QMenu(new_button)
         new_menu.addAction("Item...", lambda: self._create_new("item"))
         new_menu.addAction("Bloco...", lambda: self._create_new("block"))
+        new_menu.addAction("Entidade...", lambda: self._create_new("entity"))
         new_button.setMenu(new_menu)
         layout.addWidget(new_button)
 
@@ -177,6 +187,7 @@ class WorkspaceWindow(QMainWindow):
         self.tree.delete_requested.connect(self._delete_path)
         self.tree.new_item_requested.connect(lambda: self._create_new("item"))
         self.tree.new_block_requested.connect(lambda: self._create_new("block"))
+        self.tree.new_entity_requested.connect(lambda: self._create_new("entity"))
         self.tree.move_requested.connect(self._move_path)
         self.tree.expanded_changed.connect(self._persist_expanded)
 
@@ -259,7 +270,7 @@ class WorkspaceWindow(QMainWindow):
         index = self.tabs.addTab(widget, Path(key).name)
         self.tabs.setTabToolTip(index, str(path))
         editor = self._editor_of(widget)
-        if isinstance(editor, (ManifestEditor, ItemEditor, BlockEditor, TextureAtlasEditor)):
+        if isinstance(editor, (ManifestEditor, ItemEditor, BlockEditor, EntityEditor, TextureAtlasEditor)):
             editor.modified_changed.connect(lambda dirty, w=widget: self._on_editor_modified(w, dirty))
         if not restore:
             self.tabs.setCurrentIndex(index)
@@ -290,6 +301,16 @@ class WorkspaceWindow(QMainWindow):
             item = load_item(path, self.project)
             if item is not None:
                 return self._scrollable(ItemEditor(item, self.project))
+        if is_entity_path(path):
+            entity = load_entity(path, self.project)
+            if entity is not None:
+                local_id = entity.local_identifier
+                BP = self.project.folder / "BP" / f"{self.project.name} BP" / "entities" / f"{local_id}.json"
+                RP = self.project.folder / "RP" / f"{self.project.name} RP" / "entity" / f"{local_id}.json"
+                sibling = RP if entity_kind(path) == "bp" else BP
+                return self._scrollable(
+                    EntityEditor(entity, path, sibling if sibling.is_file() else None, self._open_path)
+                )
         if path.suffix.lower() in IMAGE_SUFFIXES:
             return ImageViewer(path)
         return self._placeholder(path)
@@ -334,12 +355,14 @@ class WorkspaceWindow(QMainWindow):
     def _update_save_action(self) -> None:
         widget = self.tabs.currentWidget()
         editor = self._editor_of(widget)
-        editable = isinstance(editor, (ManifestEditor, ItemEditor, BlockEditor, TextureAtlasEditor))
+        editable = isinstance(editor, (ManifestEditor, ItemEditor, BlockEditor, EntityEditor, TextureAtlasEditor))
         self.save_action.setEnabled(editable and self._dirty.get(widget, False))
         if isinstance(editor, ItemEditor):
             self.save_action.setText("Salvar item")
         elif isinstance(editor, BlockEditor):
             self.save_action.setText("Salvar bloco")
+        elif isinstance(editor, EntityEditor):
+            self.save_action.setText("Salvar entidade")
         elif isinstance(editor, TextureAtlasEditor):
             self.save_action.setText("Salvar texturas")
         elif isinstance(editor, ManifestEditor):
@@ -449,6 +472,24 @@ class WorkspaceWindow(QMainWindow):
             self.status_bar.showMessage(f"Bloco salvo pela API: {path}", 5000)
             return True
 
+        if isinstance(editor, EntityEditor):
+            editor.apply_to_entity()
+            error = editor.validate()
+            if error:
+                QMessageBox.warning(self, "Entidade inválida", error)
+                return False
+            try:
+                save_entity_file(editor.path, editor.entity, self.project)
+            except (OSError, ValueError) as exc:
+                QMessageBox.critical(self, "Não foi possível salvar a entidade", str(exc))
+                return False
+            self._dirty[widget] = False
+            self.tabs.setTabText(self.tabs.indexOf(widget), self._tab_title(self._key_of(widget), False))
+            self._update_save_action()
+            self._populate_tree()
+            self.status_bar.showMessage(f"Entidade salva: {editor.path}", 5000)
+            return True
+
         if isinstance(editor, ManifestEditor) and editor.manifest is not None:
             editor.apply_to_manifest()
             error = editor.validate()
@@ -509,20 +550,28 @@ class WorkspaceWindow(QMainWindow):
     # ---------------- Ações da árvore ----------------
 
     def _create_new(self, kind: str = "item") -> None:
-        dialog = (NewItemDialog if kind == "item" else NewBlockDialog)(self.project, parent=self)
+        dialog_cls = {"item": NewItemDialog, "block": NewBlockDialog, "entity": NewEntityDialog}[kind]
+        dialog = dialog_cls(self.project, parent=self)
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return
-        generator = create_item if kind == "item" else create_block
         try:
-            path = generator(self.project, dialog.result_item)
+            if kind == "entity":
+                bp_path, rp_path = create_entity(self.project, dialog.result_entity)
+                paths = [bp_path, rp_path]
+                identifier = dialog.result_entity.identifier
+            else:
+                generator = create_item if kind == "item" else create_block
+                paths = [generator(self.project, dialog.result_item)]
+                identifier = dialog.result_item.identifier
         except (OSError, ValueError, RuntimeError) as exc:
             QMessageBox.critical(self, "Não foi possível criar", str(exc))
             return
         self._populate_tree()
-        self._select_tree_path(path)
-        self._open_path(path)
-        noun = "Item" if kind == "item" else "Bloco"
-        self.status_bar.showMessage(f"{noun} '{dialog.result_item.identifier}' criado pela API", 6000)
+        for path in paths:
+            self._select_tree_path(path)
+            self._open_path(path)
+        noun = {"item": "Item", "block": "Bloco", "entity": "Entidade"}[kind]
+        self.status_bar.showMessage(f"{noun} '{identifier}' criado", 6000)
 
     def _create_folder(self, parent_str: str) -> None:
         parent = Path(parent_str)
