@@ -242,6 +242,14 @@ QComboBox::drop-down {
     width: 24px;
 }
 
+QComboBox::down-arrow {
+    image: none;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 6px solid #9aa3b8;
+    margin-right: 5px;
+}
+
 QComboBox QAbstractItemView {
     background-color: #1b202b;
     color: #e7eaf3;
@@ -255,23 +263,107 @@ QScrollArea#ProjectScroll {
 }
 
 QScrollBar:vertical {
-    background-color: transparent;
-    width: 10px;
+    background-color: #11151e;
+    width: 12px;
     margin: 2px;
+    border-radius: 6px;
+}
+
+QScrollBar::groove:vertical {
+    background: transparent;
 }
 
 QScrollBar::handle:vertical {
-    background-color: #343c4f;
-    border-radius: 5px;
-    min-height: 28px;
+    background-color: #3b465e;
+    border-radius: 6px;
+    min-height: 36px;
+    margin: 1px;
 }
 
 QScrollBar::handle:vertical:hover {
-    background-color: #48536d;
+    background-color: #56678a;
 }
 
-QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+QScrollBar::handle:vertical:pressed {
+    background-color: #6d81a8;
+}
+
+QScrollBar:horizontal {
+    background-color: #11151e;
+    height: 12px;
+    margin: 2px;
+    border-radius: 6px;
+}
+
+QScrollBar::groove:horizontal {
+    background: transparent;
+}
+
+QScrollBar::handle:horizontal {
+    background-color: #3b465e;
+    border-radius: 6px;
+    min-width: 36px;
+    margin: 1px;
+}
+
+QScrollBar::handle:horizontal:hover {
+    background-color: #56678a;
+}
+
+QScrollBar::handle:horizontal:pressed {
+    background-color: #6d81a8;
+}
+
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical,
+QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {
+    width: 0;
     height: 0;
+}
+
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical,
+QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal {
+    background: transparent;
+}
+
+/* ---- Abas de arquivos abertos ---- */
+QTabWidget::pane {
+    border: 1px solid #272d3b;
+    border-top: none;
+    background-color: #14171f;
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+}
+
+QTabBar::tab {
+    background-color: #1a1f2a;
+    color: #9aa3b8;
+    border: 1px solid #272d3b;
+    border-bottom: none;
+    border-top-left-radius: 7px;
+    border-top-right-radius: 7px;
+    padding: 8px 12px;
+    margin-right: 2px;
+    min-width: 96px;
+}
+
+QTabBar::tab:selected {
+    background-color: #222b3d;
+    color: #f1f4fb;
+    border-top: 2px solid #4c8dff;
+}
+
+QTabBar::tab:hover:!selected {
+    background-color: #232a38;
+    color: #dce3f2;
+}
+
+QTabBar::close-button {
+    border-radius: 4px;
+    margin: 1px 2px;
+}
+
+QTabBar::close-button:hover {
+    background-color: #3c2429;
 }
 
 QStatusBar {
@@ -315,6 +407,11 @@ QTreeWidget#FileTree {
 QTreeWidget#FileTree::item {
     padding: 5px 4px;
     border-radius: 6px;
+}
+
+QTreeWidget#FileTree::item:hover {
+    background-color: #222a3a;
+    color: #f1f4fb;
 }
 
 QTreeWidget#FileTree::item:selected {

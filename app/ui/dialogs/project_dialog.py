@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from core.api_catalog import FORMAT_VERSIONS
 from core.icons import (
     PACK_ICON_NAME,
     default_icon_pixmap,
@@ -30,8 +31,6 @@ from core.icons import (
     rounded_pixmap,
 )
 from core.project import DEFAULT_FORMAT_VERSION, Project, slugify_namespace
-
-FORMAT_VERSIONS = ["1.20.80", "1.21.0", "1.21.40", "1.21.60", "1.21.80", "1.21.100"]
 
 
 class ProjectDialog(QDialog):
@@ -99,6 +98,7 @@ class ProjectDialog(QDialog):
         self.version_combo.setEditable(True)
         self.version_combo.addItems(FORMAT_VERSIONS)
         self.version_combo.setCurrentText(self.project.format_version or DEFAULT_FORMAT_VERSION)
+        self.version_combo.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
         form.addRow("Versão do formato:", self.version_combo)
 
         form.addRow("Ícone:", self._build_icon_row())

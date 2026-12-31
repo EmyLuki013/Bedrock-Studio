@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import inspect
+import json
 import re
 import sys
 from dataclasses import dataclass, field
@@ -17,9 +18,11 @@ if str(API_DIR) not in sys.path:
 
 try:
     import addon_api.item as item_api
+    import addon_api.block as block_api
     import addon_api.addon_api as bedrock_api
 except ImportError:  # API indisponível: catálogo vazio, o app continua funcionando
     item_api = None
+    block_api = None
     bedrock_api = None
 
 
@@ -54,12 +57,28 @@ FRIENDLY_NAMES = {
     "minecraft:entity_placer": "Colocador de entidade",
     "minecraft:digger": "Escavação",
     "minecraft:tags": "Tags",
+    "minecraft:collision_box": "Caixa de colisão",
+    "minecraft:selection_box": "Caixa de seleção",
+    "minecraft:crafting_table": "Bancada de trabalho",
+    "minecraft:destructible_by_explosion": "Destrutível por explosão",
+    "minecraft:destructible_by_mining": "Destrutível por mineração",
+    "minecraft:friction": "Atrito",
+    "minecraft:light_dampening": "Atenuação de luz",
+    "minecraft:light_emission": "Emissão de luz",
+    "minecraft:flammable": "Inflamável",
+    "minecraft:loot": "Tabela de saque",
+    "minecraft:map_color": "Cor no mapa",
+    "minecraft:material_instances": "Instâncias de material",
+    "minecraft:geometry": "Geometria",
+    "minecraft:transformation": "Transformação",
+    "minecraft:placement_filter": "Filtro de colocação",
+    "minecraft:tag": "Tag",
 }
 
 CATEGORY_KEYWORDS = {
-    "visual": ("icon", "display_name", "glint", "hover_text_color", "use_animation", "hand_equipped"),
+    "visual": ("icon", "display_name", "glint", "hover_text_color", "use_animation", "hand_equipped", "material_instances", "geometry", "transformation", "map_color", "light_emission"),
     "combate": ("damage", "projectile", "shooter", "throwable", "enchantable", "wearable", "digger"),
-    "funcional": ("food", "fuel", "cooldown", "durability", "repairable", "block_placer", "entity_placer", "record", "use_modifiers"),
+    "funcional": ("food", "fuel", "cooldown", "durability", "repairable", "block_placer", "entity_placer", "record", "use_modifiers", "collision_box", "selection_box", "crafting_table", "destructible", "friction", "flammable", "light_dampening", "loot", "placement_filter"),
 }
 
 
@@ -103,6 +122,16 @@ class FieldSpec:
         if self.kind == "enum":
             value = str(raw)
             return value if value in self.enum_values else (self.enum_values[0] if self.enum_values else "")
+        if self.kind == "auto":
+            if isinstance(raw, str):
+                text = raw.strip()
+                if not text:
+                    return None
+                try:
+                    return json.loads(text)
+                except json.JSONDecodeError:
+                    return text
+            return raw
         return str(raw)
 
 
@@ -167,6 +196,20 @@ def _field_specs(cls: Any) -> list[FieldSpec]:
             kind = "float"
         elif annotation is list:
             kind = "list"
+        elif inspect.isclass(annotation) or annotation is inspect.Parameter.empty or annotation is Any:
+            default_value = param.default
+            if isinstance(default_value, bool):
+                kind = "bool"
+            elif isinstance(default_value, int):
+                kind = "int"
+            elif isinstance(default_value, float):
+                kind = "float"
+            elif isinstance(default_value, list):
+                kind = "list"
+            elif default_value is None or default_value is inspect.Parameter.empty:
+                kind = "auto"
+            else:
+                kind = "str"
         else:
             kind = "str"
         default = _default_for(kind, enum_values, param.default is not inspect.Parameter.empty, param.default)
@@ -174,12 +217,16 @@ def _field_specs(cls: Any) -> list[FieldSpec]:
     return specs
 
 
-def _load_catalog() -> dict[str, ComponentSpec]:
-    if item_api is None:
+def _load_catalog(module) -> dict[str, ComponentSpec]:
+    if module is None:
         return {}
     catalog: dict[str, ComponentSpec] = {}
-    for name, cls in inspect.getmembers(item_api, inspect.isclass):
-        if not name.endswith("Component") or cls.__module__ != "addon_api.item" or cls is item_api.Component:
+    for name, cls in inspect.getmembers(module, inspect.isclass):
+        if (
+            not name.endswith("Component")
+            or cls.__module__ != module.__name__
+            or cls is getattr(module, "Component", None)
+        ):
             continue
         try:
             source = inspect.getsource(cls)
@@ -198,12 +245,24 @@ def _load_catalog() -> dict[str, ComponentSpec]:
     return dict(sorted(catalog.items(), key=lambda item: item[1].label.lower()))
 
 
-CATALOG: dict[str, ComponentSpec] = _load_catalog()
+ITEM_CATALOG: dict[str, ComponentSpec] = _load_catalog(item_api)
+BLOCK_CATALOG: dict[str, ComponentSpec] = _load_catalog(block_api)
+CATALOG: dict[str, ComponentSpec] = ITEM_CATALOG
+
+FORMAT_VERSIONS: list[str] = (
+    [str(member.value) for member in bedrock_api.FormatVersion]
+    if bedrock_api is not None
+    else ["1.20.80"]
+)
 
 
-def is_known_component(identifier: str) -> bool:
-    return identifier in CATALOG
+def catalog_for(kind: str = "item") -> dict[str, ComponentSpec]:
+    return BLOCK_CATALOG if kind == "block" else ITEM_CATALOG
 
 
-def all_component_specs() -> list[ComponentSpec]:
-    return list(CATALOG.values())
+def is_known_component(identifier: str, kind: str = "item") -> bool:
+    return identifier in catalog_for(kind)
+
+
+def all_component_specs(kind: str = "item") -> list[ComponentSpec]:
+    return list(catalog_for(kind).values())

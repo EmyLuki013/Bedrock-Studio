@@ -107,9 +107,9 @@ def load_item(path: Path, project: Project | None = None) -> ItemData | None:
     )
 
 
-def extract_field_values(identifier: str, raw: Any) -> dict[str, Any]:
+def extract_field_values(identifier: str, raw: Any, catalog: dict | None = None) -> dict[str, Any]:
     """Converte o valor JSON de um componente para os parâmetros da classe da API."""
-    spec = CATALOG.get(identifier)
+    spec = (catalog if catalog is not None else CATALOG).get(identifier)
     if spec is None:
         return {}
     values = spec.default_values()
@@ -131,6 +131,12 @@ def extract_field_values(identifier: str, raw: Any) -> dict[str, Any]:
         values["damage_chance_max"] = chance.get("max", 0.0)
         values["damage_chance_min"] = chance.get("min", 0.0)
         return values
+    if identifier == "minecraft:material_instances" and isinstance(raw, dict):
+        for face, face_value in raw.items():
+            key = "all" if face == "*" else face
+            if key in values:
+                values[key] = dict(face_value) if isinstance(face_value, dict) else {"texture": str(face_value)}
+        return values
 
     if isinstance(raw, dict):
         for key, value in raw.items():
@@ -142,10 +148,28 @@ def extract_field_values(identifier: str, raw: Any) -> dict[str, Any]:
     return values
 
 
-def serialize_known_component(identifier: str, values: dict[str, Any]) -> Any:
-    spec = CATALOG.get(identifier)
+def serialize_known_component(identifier: str, values: dict[str, Any], catalog: dict | None = None) -> Any:
+    spec = (catalog if catalog is not None else CATALOG).get(identifier)
     if spec is None:
         return values
+    if identifier == "minecraft:material_instances" and bedrock_api is not None:
+        kwargs: dict[str, Any] = {}
+        for face in ("all", "down", "east", "north", "south", "up", "west"):
+            face_data = values.get(face)
+            if not isinstance(face_data, dict) or not any(face_data.values()):
+                continue
+            material_kwargs = {
+                key: value
+                for key, value in face_data.items()
+                if key in ("ambient_occlusion", "face_dimming", "render_method", "texture")
+            }
+            if "render_method" in material_kwargs:
+                try:
+                    material_kwargs["render_method"] = bedrock_api.RenderMethod(material_kwargs["render_method"])
+                except ValueError:
+                    material_kwargs.pop("render_method")
+            kwargs[face] = bedrock_api.Material(**material_kwargs)
+        return spec.build_api_component(kwargs).get_obj()
     return spec.build_api_component(values).get_obj()
 
 

@@ -17,6 +17,15 @@ TEXTS_FOLDER = "texts"
 LANG_FILE = f"{DEFAULT_LANGUAGE}.lang"
 IGNORED_NAMES = {".git", "__pycache__", ".bedrockstudio.json"}
 
+BASE_FOLDERS = {
+    "texts", "items", "textures", "biomes", "entities", "functions", "loot_tables",
+    "recipes", "animations", "animation_controllers", "render_controllers",
+    "models", "sounds", "scripts", "structures", "features", "feature_rules",
+    "materials", "particles", "attachables", "item_catalog", "blocks",
+    "dialogues", "spawn_rules", "trading", "tags", "mapping",
+}
+PROTECTED_FILES = {"manifest.json", "languages.json", "pack_icon.png", ".bedrockstudio.json"}
+
 
 @dataclass
 class FileNode:
@@ -100,6 +109,42 @@ def sync_pack_icons(project: Project) -> None:
     for pack in pack_folders(project):
         if pack.is_dir():
             shutil.copyfile(root_icon, pack / PACK_ICON_NAME)
+
+
+def relative_key(project: Project, path: Path) -> str:
+    try:
+        return path.resolve().relative_to(project.folder.resolve()).as_posix()
+    except ValueError:
+        return ""
+
+
+def resolve_key(project: Project, key: str) -> Path:
+    return (project.folder / key).resolve()
+
+
+def is_base_folder(project: Project, path: Path) -> bool:
+    """Pastas estruturais do addon (BP, RP, <Nome> BP/RP e subpastas padrão)."""
+    key = relative_key(project, path)
+    if not key:
+        return False
+    parts = key.split("/")
+    if parts[0] not in (BP_GROUP, RP_GROUP):
+        return False
+    if len(parts) == 1:
+        return True
+    if len(parts) == 2:
+        return True
+    if len(parts) == 3 and parts[2].lower() in BASE_FOLDERS:
+        return True
+    return False
+
+
+def is_protected_file(path: Path) -> bool:
+    return path.is_file() and path.name.lower() in PROTECTED_FILES
+
+
+def is_custom_subfolder(project: Project, path: Path) -> bool:
+    return path.is_dir() and not is_base_folder(project, path) and bool(relative_key(project, path))
 
 
 def scan_folder(folder: Path, max_depth: int = 5, _depth: int = 0) -> list[FileNode]:

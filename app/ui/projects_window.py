@@ -450,9 +450,11 @@ class BedrockStudioWindow(QMainWindow):
             return
         if self._workspace is not None:
             self._workspace.close()
-        self._workspace = WorkspaceWindow(project, parent=self)
+        self._workspace = WorkspaceWindow(project)
         self._workspace.destroyed.connect(lambda: setattr(self, "_workspace", None))
-        self._workspace.show()
+        self._workspace.showNormal()
+        self._workspace.raise_()
+        self._workspace.activateWindow()
         self.status_bar.showMessage(f"Projeto '{project.name}' aberto", 6000)
 
     def open_folder(self, project: Project | None = None) -> None:

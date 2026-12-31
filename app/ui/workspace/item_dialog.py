@@ -1,8 +1,7 @@
-"""Diálogo para criar um novo item no addon."""
+"""Diálogo para criar um novo item ou bloco no addon."""
 
 from __future__ import annotations
 
-from enum import Enum
 from pathlib import Path
 
 from PySide6.QtCore import Qt
@@ -19,22 +18,24 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QPushButton,
     QVBoxLayout,
-    QWidget,
 )
 
-from core.api_catalog import bedrock_api
+from core.api_catalog import FORMAT_VERSIONS, bedrock_api
+from core.block_service import find_block_files, load_block
+from core.item_groups import ITEM_GROUPS
 from core.item_service import ItemData, find_item_files, is_valid_identifier, load_item
 from core.project import Project, slugify_namespace
 
 
-class NewItemDialog(QDialog):
-    def __init__(self, project: Project, parent=None):
+class NewEntityDialog(QDialog):
+    def __init__(self, project: Project, kind: str = "item", parent=None):
         super().__init__(parent)
         self.project = project
+        self.kind = kind
         self.texture_path: Path | None = None
         self._identifier_edited = False
 
-        self.setWindowTitle("Novo Item")
+        self.setWindowTitle("Novo Item" if kind == "item" else "Novo Bloco")
         self.setMinimumWidth(520)
         self.resize(560, 430)
         self._build_ui()
@@ -49,7 +50,8 @@ class NewItemDialog(QDialog):
         root.setContentsMargins(24, 22, 24, 20)
         root.setSpacing(14)
 
-        intro = QLabel("O item será gerado usando a API do BedrockAPI e salvo na pasta BP.")
+        api_name = "addon_api.Item" if self.kind == "item" else "addon_api.Block"
+        intro = QLabel(f"O {self.kind} será gerado usando {api_name} e salvo na pasta BP.")
         intro.setObjectName("PageSubtitle")
         root.addWidget(intro)
 
@@ -58,7 +60,7 @@ class NewItemDialog(QDialog):
         form.setLabelAlignment(Qt.AlignmentFlag.AlignLeft)
 
         self.name_edit = QLineEdit()
-        self.name_edit.setPlaceholderText("Ex.: Rubi")
+        self.name_edit.setPlaceholderText("Ex.: Rubi" if self.kind == "item" else "Ex.: Bloco de Rubi")
         self.name_edit.textChanged.connect(self._on_name_changed)
         form.addRow("Nome exibido:", self.name_edit)
 
@@ -68,10 +70,11 @@ class NewItemDialog(QDialog):
         form.addRow("Identificador:", self.identifier_edit)
 
         self.format_combo = QComboBox()
-        versions = self._enum_values(getattr(bedrock_api, "FormatVersion", None))
-        self.format_combo.addItems(versions or ["1.20.80"])
-        if "1.20.80" in versions:
+        self.format_combo.setEditable(True)
+        self.format_combo.addItems(FORMAT_VERSIONS)
+        if "1.20.80" in FORMAT_VERSIONS:
             self.format_combo.setCurrentText("1.20.80")
+        self.format_combo.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
         form.addRow("Versão do formato:", self.format_combo)
 
         self.category_combo = QComboBox()
@@ -83,8 +86,11 @@ class NewItemDialog(QDialog):
 
         self.group_combo = QComboBox()
         self.group_combo.setEditable(True)
-        self.group_combo.addItem("")
-        self.group_combo.addItems(self._enum_values(getattr(bedrock_api, "GroupCategory", None)))
+        self.group_combo.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
+        self.group_combo.setPlaceholderText("Selecione um itemGroup...")
+        self.group_combo.addItem("(nenhum)", "")
+        for group in ITEM_GROUPS:
+            self.group_combo.addItem(group.label, group.value)
         form.addRow("Grupo:", self.group_combo)
 
         icon_row = QHBoxLayout()
@@ -109,7 +115,7 @@ class NewItemDialog(QDialog):
             QDialogButtonBox.StandardButton.Cancel | QDialogButtonBox.StandardButton.Save
         )
         accept = buttons.button(QDialogButtonBox.StandardButton.Save)
-        accept.setText("Criar item")
+        accept.setText("Criar item" if self.kind == "item" else "Criar bloco")
         accept.setObjectName("primary")
         buttons.accepted.connect(self._accept)
         buttons.rejected.connect(self.reject)
@@ -121,7 +127,7 @@ class NewItemDialog(QDialog):
 
     def _choose_texture(self) -> None:
         path, _ = QFileDialog.getOpenFileName(
-            self, "Selecionar textura do item", "", "Imagens (*.png *.jpg *.jpeg *.bmp);;Todos os arquivos (*)"
+            self, "Selecionar textura", "", "Imagens (*.png *.jpg *.jpeg *.bmp);;Todos os arquivos (*)"
         )
         if not path:
             return
@@ -142,7 +148,7 @@ class NewItemDialog(QDialog):
         display_name = self.name_edit.text().strip()
         local_id = self.identifier_edit.text().strip()
         if not display_name:
-            QMessageBox.warning(self, "Campo obrigatório", "Informe o nome exibido do item.")
+            QMessageBox.warning(self, "Campo obrigatório", "Informe o nome exibido.")
             return
         if not is_valid_identifier(local_id):
             QMessageBox.warning(
@@ -152,13 +158,15 @@ class NewItemDialog(QDialog):
             )
             return
         full_id = f"{self.project.namespace}:{local_id}"
+        paths = find_item_files(self.project) if self.kind == "item" else find_block_files(self.project)
+        loader = load_item if self.kind == "item" else load_block
         existing = {
             loaded.identifier
-            for path in find_item_files(self.project)
-            if (loaded := load_item(path, self.project)) is not None
+            for path in paths
+            if (loaded := loader(path, self.project)) is not None
         }
         if full_id in existing:
-            QMessageBox.warning(self, "Item existente", f"O item '{full_id}' já existe neste projeto.")
+            QMessageBox.warning(self, "Já existe", f"O {self.kind} '{full_id}' já existe neste projeto.")
             return
 
         self.result_item = ItemData(
@@ -167,8 +175,18 @@ class NewItemDialog(QDialog):
             display_name=display_name,
             format_version=self.format_combo.currentText(),
             menu_category=self.category_combo.currentData() or "",
-            menu_group=self.group_combo.currentText().strip(),
+            menu_group=self.group_combo.currentData() or self.group_combo.currentText().strip(),
             components={"minecraft:display_name": {"value": display_name}},
             texture_path=self.texture_path,
         )
         self.accept()
+
+
+class NewItemDialog(NewEntityDialog):
+    def __init__(self, project: Project, parent=None):
+        super().__init__(project, kind="item", parent=parent)
+
+
+class NewBlockDialog(NewEntityDialog):
+    def __init__(self, project: Project, parent=None):
+        super().__init__(project, kind="block", parent=parent)
